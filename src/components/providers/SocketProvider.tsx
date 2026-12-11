@@ -24,10 +24,21 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     const { data: session } = authClient.useSession();
     const { addToast } = useToast();
 
+    const userId = session?.user?.id;
+
+    // A new connection per user, so logging out drops the old user's notifications.
     useEffect(() => {
         const socketInstance = io(SOCKET_URL, {
             transports: ["websocket", "polling"],
             reconnection: true,
+            // Runs on every (re)connect, so the token is always fresh.
+            auth: (cb) => {
+                if (!userId) return cb({});
+                authClient.token().then(
+                    ({ data }) => cb({ token: data?.token }),
+                    () => cb({}),
+                );
+            },
         });
 
         socketInstance.on("connect", () => {
@@ -43,13 +54,11 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
         return () => {
             socketInstance.disconnect();
         };
-    }, []);
+    }, [userId]);
 
-    // Register user ID when session changes
+    // Show notifications as toasts
     useEffect(() => {
-        if (socket && session?.user?.id) {
-            socket.emit("register_user", session.user.id);
-
+        if (socket) {
             const handleNotification = (notif: { title: string; message: string; link?: string }) => {
                 addToast({
                     title: notif.title,
@@ -64,7 +73,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
                 socket.off("notification", handleNotification);
             };
         }
-    }, [socket, session?.user?.id, addToast]);
+    }, [socket, addToast]);
 
     return (
         <SocketContext.Provider value={{ socket, connected }}>
