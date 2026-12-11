@@ -22,7 +22,6 @@ export default function Footer() {
                     <ul className="space-y-1 text-sm text-neutral-600">
                         <li><Link href="/resources/disaster-manuals">Disaster Manuals</Link></li>
                         <li><Link href="/resources/impact-reports">Impact Reports</Link></li>
-                        <li><Link href="/resources/press-kit">Press Kit</Link></li>
                         <li><Link href="/resources/success-stories">Success Stories</Link></li>
                     </ul>
                 </div>
