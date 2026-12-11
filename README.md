@@ -108,6 +108,7 @@ BETTER_AUTH_SECRET=your_better_auth_secret
 NEXT_PUBLIC_DEMO_USER_EMAIL=demo.user@rescuelink.org
 NEXT_PUBLIC_DEMO_USER_PASSWORD=your_demo_user_password
 ADMIN_PASSWORD=your_demo_admin_password
+SEED_PASSWORD=
 ```
 
 ### 3. Seed demo accounts

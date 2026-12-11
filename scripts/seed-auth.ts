@@ -48,9 +48,9 @@ const demoAdmin: DemoAccount = {
 // Fixed emails so the server's seed script can look these up predictably —
 // see rescuelink-server/src/seed.ts SEED_EMAILS.
 const orgPosters: DemoAccount[] = [
-    { name: "Bangladesh Red Crescent", email: "org.redcrescent@rescuelink.org", password: "orgSeedPass123!", role: "user" },
-    { name: "Bangladesh Fire Service", email: "org.fireservice@rescuelink.org", password: "orgSeedPass123!", role: "user" },
-    { name: "Ocean Cleanup BD", email: "org.oceancleanup@rescuelink.org", password: "orgSeedPass123!", role: "user" },
+    { name: "Bangladesh Red Crescent", email: "org.redcrescent@rescuelink.org", password: process.env.SEED_PASSWORD ?? "", role: "user" },
+    { name: "Bangladesh Fire Service", email: "org.fireservice@rescuelink.org", password: process.env.SEED_PASSWORD ?? "", role: "user" },
+    { name: "Ocean Cleanup BD", email: "org.oceancleanup@rescuelink.org", password: process.env.SEED_PASSWORD ?? "", role: "user" },
 ];
 
 // 100 volunteer accounts — fixed, predictable emails so the server's seed
@@ -59,7 +59,7 @@ const orgPosters: DemoAccount[] = [
 // use only. If this script is ever pointed at a shared or public database,
 // this needs to come from a real per-account secret instead.
 const VOLUNTEER_COUNT = 100;
-const VOLUNTEER_PASSWORD = process.env.NEXT_PUBLIC_SEED_VOLUNTEER_PASSWORD ?? "volunteerSeedPass123!";
+const VOLUNTEER_PASSWORD = process.env.SEED_PASSWORD ?? "";
 
 const volunteerAccounts: DemoAccount[] = Array.from({ length: VOLUNTEER_COUNT }, (_, i) => {
     const n = String(i + 1).padStart(3, "0");
