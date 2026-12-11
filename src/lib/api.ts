@@ -28,7 +28,8 @@ export async function apiFetch<T = unknown>(
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      // For file uploads the browser must set Content-Type itself.
+      ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...init.headers,
       Authorization: `Bearer ${data.token}`,
     },
