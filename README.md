@@ -34,7 +34,7 @@ Or use the **Demo Login (User)** / **Demo Login (Admin)** buttons on `/login`.
 - 🔍 **Explore Missions** (`/explore`) — Debounced search, filter by disaster/urgency/status, sort, Grid/Map toggle, pagination
 - 📌 **Mission Details** (`/missions/[id]`) — Image gallery, live recruitment progress, updates timeline, volunteer join modal
 - 🔑 **Login** (`/login`) — Email/password login, Google sign-in, instant Demo Login buttons
-- 📝 **Register** (`/register`) — Account onboarding with role selection (`User`, `Admin`, `Tenant`) and skill tags
+- 📝 **Register** (`/register`) — Account onboarding
 - ℹ️ **About Us** (`/about`) — Mission overview, core operational values, impact metrics, team advisors
 - 📞 **Contact Us** (`/contact`) — Interactive contact form with category routing (`General`, `Partnership`, `Media`, `Emergency`)
 - 🔒 **Privacy Policy** (`/privacy-policy`) — Data handling, encryption standards, volunteer privacy rights
@@ -99,7 +99,9 @@ npm install
 
 Create `.env.local`:
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+BETTER_AUTH_URL=http://localhost:3000
 
 MONGO_URI=your_mongodb_connection_string
 BETTER_AUTH_SECRET=your_better_auth_secret
