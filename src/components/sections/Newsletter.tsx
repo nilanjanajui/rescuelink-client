@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import Button from "@/components/ui/Button";
 
 function WatermarkShield(props: React.SVGProps<SVGSVGElement>) {
@@ -7,15 +8,6 @@ function WatermarkShield(props: React.SVGProps<SVGSVGElement>) {
         <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="6" {...props}>
             <path d="M200 30 320 75v110c0 90-52 150-120 175C132 335 80 275 80 185V75Z" />
             <path d="M140 190l40 40 90-90" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-    );
-}
-
-function ShieldCheckIcon(props: React.SVGProps<SVGSVGElement>) {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" {...props}>
-            <path d="M12 3 5 5.5v5c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9v-5L12 3Z" />
-            <path d="m9.3 11.8 1.8 1.8 3.6-3.6" />
         </svg>
     );
 }
@@ -71,8 +63,7 @@ export default function Newsletter() {
                     <div>
                         <h2 className="text-3xl md:text-4xl font-bold mb-3">Join the Frontline</h2>
                         <p className="text-white/85 mb-6 max-w-md">
-                            Get real-time alerts about disasters in your region and find out how
-                            you can contribute to the recovery effort.
+                            Leave your email to hear about RescueLink updates.
                         </p>
                         {submitted ? (
                             <p className="font-medium">Thanks for subscribing!</p>
@@ -82,6 +73,7 @@ export default function Newsletter() {
                                     <input
                                         type="email"
                                         required
+                                        aria-label="Email address"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="Enter your email"
@@ -96,11 +88,7 @@ export default function Newsletter() {
                                         {loading ? "..." : "Sign Up Now"}
                                     </Button>
                                 </form>
-                                {error && <p className="text-sm text-white/85 mt-2">{error}</p>}
-                                <p className="flex items-center gap-1.5 text-sm text-white/70 mt-3">
-                                    <ShieldCheckIcon className="w-4 h-4" />
-                                    Join 150k+ responders worldwide
-                                </p>
+                                {error && <p role="alert" className="text-sm text-white/85 mt-2">{error}</p>}
                             </>
                         )}
                     </div>
@@ -110,9 +98,12 @@ export default function Newsletter() {
                             <HandHeartIcon className="w-8 h-8" />
                         </span>
                         <p className="text-sm text-white/85">Ready to make an impact?</p>
-                        <Button variant="outline" className="bg-white text-primary border-white hover:bg-white/90">
-                            Apply to Volunteer
-                        </Button>
+                        <Link
+                            href="/explore"
+                            className="rounded-xl bg-white px-5 py-2.5 font-medium text-primary hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/60"
+                        >
+                            Find a Mission
+                        </Link>
                     </div>
                 </div>
             </div>

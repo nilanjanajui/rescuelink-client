@@ -43,30 +43,17 @@ export default function ContactPage() {
             <div className="text-center mb-12">
                 <h1 className="text-3xl md:text-4xl font-bold text-neutral-900">Get in Touch</h1>
                 <p className="text-neutral-600 mt-2">
-                    Questions about a mission, partnering with us, or press inquiries — we&apos;d like to hear from you.
+                    Questions or feedback about RescueLink? Send us a message.
                 </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Contact info */}
-                <div className="space-y-6">
-                    <div>
-                        <h3 className="font-semibold text-neutral-900 mb-1">Emergency Hotline</h3>
-                        <p className="text-neutral-600 text-sm">1-800-RESCUE-LINK</p>
-                        <p className="text-neutral-500 text-xs mt-1">For active mission coordination only.</p>
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-neutral-900 mb-1">Support Team</h3>
-                        <p className="text-neutral-600 text-sm">support@rescuelink.org</p>
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-neutral-900 mb-1">Media Inquiries</h3>
-                        <p className="text-neutral-600 text-sm">press@rescuelink.org</p>
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-neutral-900 mb-1">Office</h3>
-                        <p className="text-neutral-600 text-sm">Gulshan Avenue, Dhaka 1212, Bangladesh</p>
-                    </div>
+                {/* Emergency notice */}
+                <div>
+                    <h2 className="font-semibold text-neutral-900 mb-1">In an emergency</h2>
+                    <p className="text-neutral-600 text-sm">
+                        Call <a href="tel:999" className="font-semibold underline">999</a>. RescueLink is a student project, not an emergency service.
+                    </p>
                 </div>
 
                 {/* Form */}
@@ -75,11 +62,11 @@ export default function ContactPage() {
                         <div className="text-center py-12">
                             <p className="text-2xl mb-2">✓</p>
                             <h3 className="font-semibold text-neutral-900 mb-1">Message sent</h3>
-                            <p className="text-neutral-600 text-sm">We&apos;ll get back to you as soon as possible.</p>
+                            <p className="text-neutral-600 text-sm">Thank you. Your message has been saved.</p>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <Input
                                     label="Name"
                                     value={form.name}
@@ -101,8 +88,9 @@ export default function ContactPage() {
                                 required
                             />
                             <div>
-                                <label className="block text-sm font-medium text-neutral-900 mb-1">Message</label>
+                                <label htmlFor="message" className="block text-sm font-medium text-neutral-900 mb-1">Message</label>
                                 <textarea
+                                    id="message"
                                     className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary min-h-35"
                                     value={form.message}
                                     onChange={(e) => update("message", e.target.value)}
@@ -110,7 +98,7 @@ export default function ContactPage() {
                                 />
                             </div>
 
-                            {error && <p className="text-sm text-red-600">{error}</p>}
+                            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
                             <Button type="submit" disabled={submitting}>
                                 {submitting ? "Sending..." : "Send Message"}
