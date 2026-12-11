@@ -11,8 +11,8 @@ function createUrgencyIcon(urgency: string) {
         urgency === "critical"
             ? "#dc2626"
             : urgency === "moderate"
-              ? "#d97706"
-              : "#2563eb";
+                ? "#d97706"
+                : "#2563eb";
 
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${color}" width="32" height="32">
@@ -47,8 +47,9 @@ export default function LeafletMap({ missions }: { missions: Mission[] }) {
                 />
 
                 {missions.map((mission) => {
-                    const lat = mission.coordinates?.lat ?? 23.8103;
-                    const lng = mission.coordinates?.lng ?? 90.4125;
+                    // A mission without a pin is not drawn; guessing a place could send help to the wrong one.
+                    if (!mission.coordinates) return null;
+                    const { lat, lng } = mission.coordinates;
 
                     return (
                         <Marker

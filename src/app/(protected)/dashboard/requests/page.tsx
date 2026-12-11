@@ -23,33 +23,79 @@ interface HelpRequest {
     placeText?: string;
     peopleCount?: number;
     adminNote?: string;
+    pin?: { lat: number; lng: number };
+    disasterType?: string;
+    volunteersNeeded?: number;
+    publicSummary?: string;
     createdAt: string;
 }
 
-function RequestCard({ request, onDone }: { request: HelpRequest; onDone: (id: string, saved?: HelpRequest) => void }) {
+const DISASTERS = ["flood", "earthquake", "fire", "cyclone", "other"] as const;
+
+function RequestCard({
+    request,
+    onDone,
+}: {
+    request: HelpRequest;
+    onDone: (id: string, saved?: HelpRequest, missionId?: string) => void;
+}) {
     const [urgency, setUrgency] = useState<Urgency | "">(request.urgency ?? "");
     const [needs, setNeeds] = useState<Need[]>(request.needs ?? []);
     const [placeText, setPlaceText] = useState(request.placeText ?? "");
     const [peopleCount, setPeopleCount] = useState(request.peopleCount?.toString() ?? "");
     const [adminNote, setAdminNote] = useState(request.adminNote ?? "");
+    const [disasterType, setDisasterType] = useState(request.disasterType ?? "other");
+    const [volunteersNeeded, setVolunteersNeeded] = useState(request.volunteersNeeded?.toString() ?? "5");
+    const [publicSummary, setPublicSummary] = useState(request.publicSummary ?? "");
+    const start = request.pin ?? request.location;
+    const [lat, setLat] = useState(start?.lat.toString() ?? "");
+    const [lng, setLng] = useState(start?.lng.toString() ?? "");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    async function send(action: "save" | "reject" | "duplicate") {
+    const fields = () => ({
+        urgency: urgency || undefined,
+        needs,
+        placeText,
+        peopleCount,
+        adminNote,
+        disasterType,
+        volunteersNeeded,
+        publicSummary,
+        pin: lat.trim() && lng.trim() ? { lat: Number(lat), lng: Number(lng) } : undefined,
+    });
+
+    const patch = (action: "save" | "reject" | "duplicate") =>
+        apiFetch<{ request: HelpRequest }>(`/help-requests/${request._id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ action, ...fields() }),
+        });
+
+    async function run(job: () => Promise<void>) {
         setBusy(true);
         setError(null);
         try {
-            const res = await apiFetch<{ request: HelpRequest }>(`/help-requests/${request._id}`, {
-                method: "PATCH",
-                body: JSON.stringify({ action, urgency: urgency || undefined, needs, placeText, peopleCount, adminNote }),
-            });
-            onDone(request._id, action === "save" ? res.request : undefined);
+            await job();
         } catch (err) {
             setError(err instanceof ApiError ? err.message : "Could not update.");
         } finally {
             setBusy(false);
         }
     }
+
+    const send = (action: "save" | "reject" | "duplicate") =>
+        run(async () => {
+            const res = await patch(action);
+            onDone(request._id, action === "save" ? res.request : undefined);
+        });
+
+    // Saves the edits first so the mission is built from exactly what is on screen.
+    const createMission = () =>
+        run(async () => {
+            await patch("save");
+            const { missionId } = await apiFetch<{ missionId: string }>(`/help-requests/${request._id}/confirm`, { method: "POST" });
+            onDone(request._id, undefined, missionId);
+        });
 
     const toggleNeed = (n: Need) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
@@ -107,12 +153,45 @@ function RequestCard({ request, onDone }: { request: HelpRequest; onDone: (id: s
 
                 <Input label="Place (as written)" value={placeText} onChange={(e) => setPlaceText(e.target.value)} maxLength={200} />
                 <Input label="People" type="number" min={1} value={peopleCount} onChange={(e) => setPeopleCount(e.target.value)} />
-                <Input label="Internal note" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} maxLength={500} />
+                <Input label="Internal note (never public)" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} maxLength={500} />
+
+                <hr className="border-neutral-100" />
+                <p className="text-sm font-medium">Public mission (do not copy names or phone numbers)</p>
+                <div>
+                    <label htmlFor={`sum-${request._id}`} className="block text-sm font-medium mb-1">Public summary</label>
+                    <textarea
+                        id={`sum-${request._id}`}
+                        value={publicSummary}
+                        onChange={(e) => setPublicSummary(e.target.value)}
+                        maxLength={300}
+                        className="w-full min-h-20 rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                    />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                    <div>
+                        <label htmlFor={`dis-${request._id}`} className="block text-sm font-medium mb-1">Disaster type</label>
+                        <select
+                            id={`dis-${request._id}`}
+                            value={disasterType}
+                            onChange={(e) => setDisasterType(e.target.value)}
+                            className="w-full rounded-xl border border-neutral-300 px-3 py-2"
+                        >
+                            {DISASTERS.map((d) => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                    </div>
+                    <Input label="Volunteers needed" type="number" min={1} value={volunteersNeeded} onChange={(e) => setVolunteersNeeded(e.target.value)} />
+                    <Input label="Latitude" inputMode="decimal" value={lat} onChange={(e) => setLat(e.target.value)} />
+                    <Input label="Longitude" inputMode="decimal" value={lng} onChange={(e) => setLng(e.target.value)} />
+                </div>
+                <p className="text-xs text-neutral-500">
+                    Map pin: right-click the spot on openstreetmap.org and choose &quot;Show address&quot; to read the numbers. Latitude is about 22 to 26, longitude about 88 to 92.
+                </p>
 
                 {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
                 <div className="flex flex-wrap gap-2">
-                    <Button size="sm" disabled={busy || !urgency} onClick={() => send("save")}>Save as ready</Button>
+                    <Button size="sm" disabled={busy || !urgency} onClick={createMission}>Save and create mission</Button>
+                    <Button size="sm" variant="outline" disabled={busy || !urgency} onClick={() => send("save")}>Save as ready</Button>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => send("duplicate")}>Duplicate</Button>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => send("reject")}>Reject</Button>
                 </div>
@@ -126,6 +205,7 @@ export default function HelpRequestsPage() {
     const isAdmin = session?.user?.role === "admin";
     const [requests, setRequests] = useState<HelpRequest[] | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [created, setCreated] = useState<string[]>([]);
 
     useEffect(() => {
         if (!isAdmin) return;
@@ -148,6 +228,11 @@ export default function HelpRequestsPage() {
             </p>
 
             {error && <p role="alert" className="text-red-600">{error}</p>}
+            {created.map((id) => (
+                <p key={id} role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">
+                    Mission created. <Link href={`/missions/${id}`} className="font-semibold underline">View it</Link>
+                </p>
+            ))}
             {requests?.length === 0 && <p className="text-neutral-600">No open requests.</p>}
 
             <div className="space-y-4">
@@ -155,11 +240,12 @@ export default function HelpRequestsPage() {
                     <RequestCard
                         key={`${r._id}-${r.status}`}
                         request={r}
-                        onDone={(id, saved) =>
+                        onDone={(id, saved, missionId) => {
+                            if (missionId) setCreated((cur) => [...cur, missionId]);
                             setRequests((cur) =>
                                 (cur ?? []).flatMap((x) => (x._id !== id ? [x] : saved ? [saved] : [])),
-                            )
-                        }
+                            );
+                        }}
                     />
                 ))}
             </div>
