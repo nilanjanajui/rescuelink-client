@@ -14,6 +14,7 @@ export default function Navbar() {
 
     const loggedOutLinks = [
         { href: "/", label: t("nav.home") },
+        { href: "/request-help", label: t("nav.request_help") },
         { href: "/explore", label: t("nav.explore") },
         { href: "/about", label: t("nav.about") },
         { href: "/contact", label: t("nav.contact") },
@@ -21,6 +22,7 @@ export default function Navbar() {
 
     const loggedInLinks = [
         { href: "/", label: t("nav.home") },
+        { href: "/request-help", label: t("nav.request_help") },
         { href: "/explore", label: t("nav.explore") },
         { href: "/about", label: t("nav.about") },
         { href: "/contact", label: t("nav.contact") },
@@ -51,17 +53,15 @@ export default function Navbar() {
                     <div className="flex items-center bg-neutral-100 p-0.5 rounded-lg text-xs font-semibold border border-neutral-200">
                         <button
                             onClick={() => setLanguage("en")}
-                            className={`px-2 py-1 rounded-md transition-all ${
-                                language === "en" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-500 hover:text-neutral-800"
-                            }`}
+                            className={`px-2 py-1 rounded-md transition-all ${language === "en" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-500 hover:text-neutral-800"
+                                }`}
                         >
                             EN
                         </button>
                         <button
                             onClick={() => setLanguage("bn")}
-                            className={`px-2 py-1 rounded-md transition-all ${
-                                language === "bn" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-500 hover:text-neutral-800"
-                            }`}
+                            className={`px-2 py-1 rounded-md transition-all ${language === "bn" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-500 hover:text-neutral-800"
+                                }`}
                         >
                             বাংলা
                         </button>
