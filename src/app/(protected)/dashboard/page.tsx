@@ -86,6 +86,10 @@ export default function DashboardPage() {
                             </>
                         )}
                         <Link href="/profile"><Button variant="outline">Your Volunteer Profile</Button></Link>
+
+                        {isAdmin && (
+                            <Link href="/dashboard/requests"><Button variant="outline">Review help requests</Button></Link>
+                        )}
                     </div>
 
                     {/* Admin Organization Moderation Queue */}
