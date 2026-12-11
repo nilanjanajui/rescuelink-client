@@ -8,14 +8,10 @@ import AuthShell from "@/components/auth/AuthShell";
 import { authClient } from "@/lib/auth-client";
 
 // Demo credentials get seeded through Better Auth's API (see the seed script),
-// then exposed here so the demo buttons can sign straight in without typing.
+// then exposed here so the demo button can sign straight in without typing.
 const DEMO_USER = {
     email: process.env.NEXT_PUBLIC_DEMO_USER_EMAIL ?? "demo.user@rescuelink.org",
     password: process.env.NEXT_PUBLIC_DEMO_USER_PASSWORD ?? "",
-};
-const DEMO_ADMIN = {
-    email: process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL ?? "demo.admin@rescuelink.org",
-    password: process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD ?? "",
 };
 
 export default function LoginPage() {
@@ -23,7 +19,7 @@ export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
-    const [loadingKey, setLoadingKey] = useState<"form" | "google" | "demoUser" | "demoAdmin" | null>(null);
+    const [loadingKey, setLoadingKey] = useState<"form" | "google" | "demoUser" | null>(null);
 
     const signInWith = async (creds: { email: string; password: string }, key: typeof loadingKey) => {
         setError(null);
@@ -110,7 +106,6 @@ export default function LoginPage() {
                     Continue with Google
                 </Button>
 
-                <div className="grid grid-cols-2 gap-3">
                     <Button
                         variant="outline"
                         className="w-full"
@@ -119,15 +114,6 @@ export default function LoginPage() {
                     >
                         Demo Login (User)
                     </Button>
-                    <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => signInWith(DEMO_ADMIN, "demoAdmin")}
-                        disabled={loadingKey === "demoAdmin"}
-                    >
-                        Demo Login (Admin)
-                    </Button>
-                </div>
             </div>
 
             <p className="mt-6 text-center text-sm text-neutral-600">

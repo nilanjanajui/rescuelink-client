@@ -21,9 +21,8 @@ This is the client half of the project. See the companion [rescuelink-server](ht
 | Role | Email | Password |
 |---|---|---|
 | **User** | `demo.user@rescuelink.org` | *(set in your `.env.local`)* |
-| **Admin** | `demo.admin@rescuelink.org` | *(set in your `.env.local`)* |
 
-Or use the **Demo Login (User)** / **Demo Login (Admin)** buttons on `/login`.
+Or use the **Demo Login (User)** button on `/login`.
 
 ---
 
@@ -33,7 +32,7 @@ Or use the **Demo Login (User)** / **Demo Login (Admin)** buttons on `/login`.
 - 🏠 **Home Page** (`/`) — Hero, How It Works, Featured Missions, Impact Stats, Testimonials, Newsletter
 - 🔍 **Explore Missions** (`/explore`) — Debounced search, filter by disaster/urgency/status, sort, Grid/Map toggle, pagination
 - 📌 **Mission Details** (`/missions/[id]`) — Image gallery, live recruitment progress, updates timeline, volunteer join modal
-- 🔑 **Login** (`/login`) — Email/password login, Google sign-in, instant Demo Login buttons
+- 🔑 **Login** (`/login`) — Email/password login, Google sign-in, instant demo user login
 - 📝 **Register** (`/register`) — Account onboarding
 - ℹ️ **About Us** (`/about`) — Mission overview, core operational values, impact metrics, team advisors
 - 📞 **Contact Us** (`/contact`) — Interactive contact form with category routing (`General`, `Partnership`, `Media`, `Emergency`)
@@ -108,8 +107,7 @@ BETTER_AUTH_SECRET=your_better_auth_secret
 
 NEXT_PUBLIC_DEMO_USER_EMAIL=demo.user@rescuelink.org
 NEXT_PUBLIC_DEMO_USER_PASSWORD=your_demo_user_password
-NEXT_PUBLIC_DEMO_ADMIN_EMAIL=demo.admin@rescuelink.org
-NEXT_PUBLIC_DEMO_ADMIN_PASSWORD=your_demo_admin_password
+ADMIN_PASSWORD=your_demo_admin_password
 ```
 
 ### 3. Seed demo accounts

@@ -40,8 +40,8 @@ const demoUser: DemoAccount = {
 
 const demoAdmin: DemoAccount = {
     name: "Demo Admin",
-    email: process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL ?? "demo.admin@rescuelink.org",
-    password: process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD ?? "",
+    email: "demo.admin@rescuelink.org",
+    password: process.env.ADMIN_PASSWORD ?? "",
     role: "admin",
 };
 
@@ -79,7 +79,7 @@ function isAlreadyExistsError(err: unknown): boolean {
 async function ensureAccount(account: DemoAccount) {
     if (!account.password) {
         throw new Error(
-            `Missing password for ${account.email}. Set NEXT_PUBLIC_DEMO_${account.role.toUpperCase()}_PASSWORD in .env.local before seeding.`
+            `Missing password for ${account.email}. Set its password in .env.local before seeding.`
         );
     }
 
