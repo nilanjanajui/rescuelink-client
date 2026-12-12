@@ -42,6 +42,7 @@ interface Analysis {
     summary?: string;
     place?: { status: string; precision?: string; name?: { en: string }; district?: { en: string } };
     duplicates?: { id: string; reason: string }[];
+    instructionsRemoved?: string[];
 }
 
 const DISASTERS = ["flood", "earthquake", "fire", "cyclone", "other"] as const;
@@ -139,6 +140,11 @@ function RequestCard({
                         {a.duplicates && a.duplicates.length > 0 && (
                             <p className="mt-1 font-medium text-amber-800">
                                 Possible duplicate of {a.duplicates.length} recent request(s): {a.duplicates.map((d) => d.reason).join(", ")}
+                            </p>
+                        )}
+                        {a.instructionsRemoved && a.instructionsRemoved.length > 0 && (
+                            <p className="mt-1 font-medium text-amber-800">
+                                Instruction-like text was removed before analysis: &quot;{a.instructionsRemoved.join(" ")}&quot;
                             </p>
                         )}
                         {a.state === "failed" && <p className="mt-1">AI unavailable. Rules only.</p>}
