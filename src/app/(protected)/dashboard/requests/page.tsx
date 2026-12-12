@@ -28,6 +28,20 @@ interface HelpRequest {
     volunteersNeeded?: number;
     publicSummary?: string;
     createdAt: string;
+    analysis?: Analysis;
+}
+
+interface Analysis {
+    state?: "ok" | "failed";
+    urgency?: Urgency;
+    minimumUrgency?: Urgency;
+    language?: string;
+    needs?: Need[];
+    placeText?: string;
+    peopleCount?: number;
+    summary?: string;
+    place?: { status: string; precision?: string; name?: { en: string }; district?: { en: string } };
+    duplicates?: { id: string; reason: string }[];
 }
 
 const DISASTERS = ["flood", "earthquake", "fire", "cyclone", "other"] as const;
@@ -97,6 +111,15 @@ function RequestCard({
             onDone(request._id, undefined, missionId);
         });
 
+    const a = request.analysis;
+    const useSuggestions = () => {
+        if (!a) return;
+        if (a.urgency) setUrgency(a.urgency);
+        if (a.needs?.length) setNeeds(a.needs);
+        if (a.placeText) setPlaceText(a.placeText);
+        if (a.peopleCount) setPeopleCount(String(a.peopleCount));
+    };
+
     const toggleNeed = (n: Need) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
     return (
@@ -110,6 +133,33 @@ function RequestCard({
                 <p className="mt-3 text-sm">
                     Phone: <a href={`tel:${request.phone}`} className="font-medium underline">{request.phone}</a>
                 </p>
+                {a && (
+                    <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm" aria-label="Automatic suggestions">
+                        <p className="font-medium">Suggestions (not final, you decide)</p>
+                        {a.duplicates && a.duplicates.length > 0 && (
+                            <p className="mt-1 font-medium text-amber-800">
+                                Possible duplicate of {a.duplicates.length} recent request(s): {a.duplicates.map((d) => d.reason).join(", ")}
+                            </p>
+                        )}
+                        {a.state === "failed" && <p className="mt-1">AI unavailable. Rules only.</p>}
+                        <ul className="mt-1 space-y-0.5">
+                            <li>Urgency: {a.urgency ?? "none"}{a.minimumUrgency ? ` (keywords set at least ${a.minimumUrgency})` : ""}</li>
+                            {a.language && <li>Language: {a.language}</li>}
+                            {a.needs && a.needs.length > 0 && <li>Needs: {a.needs.join(", ")}</li>}
+                            <li>
+                                Place:{" "}
+                                {a.place?.status === "matched"
+                                    ? `${a.place.name?.en} (${a.place.precision}${a.place.district ? `, ${a.place.district.en}` : ""})`
+                                    : "not recognised"}
+                            </li>
+                            {a.peopleCount && <li>People: {a.peopleCount}</li>}
+                            {a.summary && <li>Summary: {a.summary}</li>}
+                        </ul>
+                        <button type="button" onClick={useSuggestions} className="mt-2 rounded-lg border border-blue-300 bg-white px-3 py-1 font-medium">
+                            Fill form with suggestions
+                        </button>
+                    </div>
+                )}
                 {request.location && (
                     <p className="text-sm">
                         <a

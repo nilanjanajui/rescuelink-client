@@ -144,7 +144,7 @@ export default function DashboardPage() {
                                 <div className="space-y-3">
                                     {data.recentJoinedMissions.map((j) => (
                                         <Link
-                                            key={j.missionId}
+                                            key={j.mission._id}
                                             href={`/missions/${j.mission._id}`}
                                             className="flex gap-3 items-center bg-white rounded-xl border border-neutral-100 shadow-sm p-3 hover:shadow-md transition-shadow"
                                         >
