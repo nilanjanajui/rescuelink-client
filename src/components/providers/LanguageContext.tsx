@@ -78,20 +78,20 @@ const translations: Record<Language, Record<string, string>> = {
         "missions.view_map": "ম্যাপ ভিউ",
         "missions.view_grid": "গ্রিড ভিউ",
         "missions.viewers": "জন এই মিশনটি দেখছেন",
-        "missions.volunteers_joined": "জন স্বেচ্ছাসেবক যুক্ত হয়েছেন",
+        "missions.volunteers_joined": "জন স্বেচ্ছাসেবক যুক্ত হয়েছেন",
         "missions.target": "লক্ষ্যমাত্রা",
         "missions.urgency": "জরুরি মাত্রা",
         "missions.disaster_type": "দুর্যোগের ধরন",
         "missions.location": "স্থান",
-        "missions.est_hours": "আনুমানিক সময়",
+        "missions.est_hours": "আনুমানিক সময়",
         "missions.join_button": "মিশনে যোগ দিন",
-        "missions.joined_button": "✓ আপনি যুক্ত হয়েছেন",
+        "missions.joined_button": "✓ আপনি যুক্ত হয়েছেন",
         "missions.verified": "যাচাইকৃত সংস্থা",
         "profile.impact_title": "আপনার সেবামূলক অবদান",
         "profile.hours_contributed": "ঘণ্টা সেবাদান",
         "profile.missions_joined": "মিশনে অংশগ্রহণ",
         "profile.badges_title": "অর্জিত ব্যাজসমূহ",
-        "upload.drag_drop": "ছবি ড্রাগ করে ছেড়ে দিন বা ক্লিক করে ফাইল বাছুন",
+        "upload.drag_drop": "ছবি ড্রাগ করে ছেড়ে দিন বা ক্লিক করে ফাইল বাছুন",
         "upload.uploading": "ছবি আপলোড হচ্ছে...",
         "upload.change": "ছবি পরিবর্তন করুন",
         "nav.request_help": "সাহায্য চান",
@@ -119,6 +119,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const saved = localStorage.getItem("rescuelink_lang") as Language;
         if (saved && (saved === "en" || saved === "bn")) {
+            // Read after hydration: a lazy initial state would differ between server and browser.
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setLanguageState(saved);
         }
     }, []);
