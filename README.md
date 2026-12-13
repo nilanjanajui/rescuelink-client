@@ -1,5 +1,7 @@
 # 🛟 RescueLink — Client
 
+![CI](https://github.com/nilanjanajui/rescuelink-client/actions/workflows/ci.yml/badge.svg)
+
 The frontend for **RescueLink**, a disaster relief coordination platform that connects volunteers with active relief missions. Built with Next.js 15 (App Router) and TypeScript.
 
 This is the client half of the project. See the companion [rescuelink-server](https://github.com/nilanjanajui/rescuelink-server) repo for the API backend.
