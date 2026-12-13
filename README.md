@@ -1,8 +1,10 @@
 # 🛟 RescueLink — Client
 
-The frontend for **RescueLink**, a disaster relief coordination platform that connects volunteers with active relief missions. Built with Next.js 15 (App Router) and TypeScript.
+![CI](https://github.com/nilanjanajui/rescuelink-client/actions/workflows/ci.yml/badge.svg)
 
-This is the client half of the project. See the companion [rescuelink-server](https://github.com/nilanjanajui/rescuelink-server) repo for the API backend.
+The frontend for **RescueLink**, a disaster relief coordination platform that connects volunteers with active relief missions and lets the public send help requests. Built with Next.js 16 (App Router) and TypeScript.
+
+This is the client half of the project. See the companion [rescuelink-server](https://github.com/nilanjanajui/rescuelink-server) repo for the API backend. The AI-assisted triage of help requests and its evaluation are documented in the [server README](https://github.com/nilanjanajui/rescuelink-server#evaluation-of-the-request-triage-assistant).
 
 ---
 
@@ -16,46 +18,44 @@ This is the client half of the project. See the companion [rescuelink-server](ht
 
 ---
 
-## 🔑 Demo Credentials
+## 🔑 Demo Login
 
-| Role | Email | Password |
-|---|---|---|
-| **User** | `demo.user@rescuelink.org` | *(set in your `.env.local`)* |
-
-Or use the **Demo Login (User)** button on `/login`.
+Use the **Demo Login (User)** button on `/login`, or sign in as `demo.user@rescuelink.org`. There is no public admin account on the live site.
 
 ---
 
-## 🗺️ Application Page Routes (17 Pages)
+## 🗺️ Application Page Routes (18 Pages)
 
 ### Public Routes
 - 🏠 **Home Page** (`/`) — Hero, How It Works, Featured Missions, Impact Stats, Testimonials, Newsletter
 - 🔍 **Explore Missions** (`/explore`) — Debounced search, filter by disaster/urgency/status, sort, Grid/Map toggle, pagination
 - 📌 **Mission Details** (`/missions/[id]`) — Image gallery, live recruitment progress, updates timeline, volunteer join modal
+- 🆘 **Request Help** (`/request-help`) — Public form in Bangla, Banglish or English. The phone number is never shown publicly. Saved requests are triaged for an admin.
 - 🔑 **Login** (`/login`) — Email/password login, Google sign-in, instant demo user login
 - 📝 **Register** (`/register`) — Account onboarding
 - ℹ️ **About Us** (`/about`) — Mission overview, core operational values, impact metrics, team advisors
-- 📞 **Contact Us** (`/contact`) — Interactive contact form with category routing (`General`, `Partnership`, `Media`, `Emergency`)
+- 📞 **Contact Us** (`/contact`) — Contact form with category routing (`General`, `Partnership`, `Media`, `Emergency`)
 - 🔒 **Privacy Policy** (`/privacy-policy`) — Data handling, encryption standards, volunteer privacy rights
 - 📄 **Terms of Service** (`/terms-of-service`) — Platform guidelines, code of conduct, liability terms
-- 📖 **Disaster Preparedness Manuals** (`/resources/disaster-manuals`) — Emergency readiness guides for Floods, Earthquakes, Fires, Cyclones
+- 📖 **Disaster Preparedness Manuals** (`/resources/disaster-manuals`) — Emergency readiness guides for floods, earthquakes, fires, cyclones
 - 📊 **Impact Reports** (`/resources/impact-reports`) — Operations audits, supply statistics, annual performance metrics
-- 📰 **Press Kit** (`/resources/press-kit`) — Media downloads, brand guidelines, logo assets, press contact
 - ⭐ **Success Stories** (`/resources/success-stories`) — Case studies of completed operations and volunteer spotlights
 
 ### Protected Routes (Login Required)
-- 📊 **Dashboard** (`/dashboard`) — Posted/joined mission counters, platform stats (Admins), recent activity, Admin verification queue
-- ➕ **Add Mission** (`/missions/add`) — Post new disaster relief mission with location, urgency, needed skills, image URL
-- ⚙️ **Manage Missions** (`/missions/manage`) — Active/Resolved status toggle, delete mission modal, Admin global view switch
-- 👤 **User Profile** (`/profile`) — Account details, joined mission history timeline, logout action
+- 📊 **Dashboard** (`/dashboard`) — Posted/joined mission counters, platform stats (admins), recent activity, admin verification queue
+- 🗂️ **Help Request Queue** (`/dashboard/requests`) — Admin only. Review queue with rule-based and AI suggestions marked "not final, you decide". Confirming a request creates a public mission from the admin's own fields.
+- ➕ **Add Mission** (`/missions/add`) — Post a new disaster relief mission with location, urgency, needed skills, image URL
+- ⚙️ **Manage Missions** (`/missions/manage`) — Active/Resolved status toggle, delete modal, admin global view switch
+- 👤 **User Profile** (`/profile`) — Account details, joined mission history timeline, logout
 
 ---
 
 ## 🛠 Tech Stack
 
-- Next.js 15 (App Router) + TypeScript
+- Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS
-- Better Auth (client authentication)
+- Better Auth (client authentication, MongoDB)
+- GitHub Actions CI: lint and type-check on every push to `main` and every pull request
 
 ---
 
@@ -64,19 +64,20 @@ Or use the **Demo Login (User)** button on `/login`.
 ```
 src/
 ├── app/
-│   ├── (public)/          # Landing, explore, mission details, login/register, static pages, resources
-│   ├── (protected)/       # Dashboard, missions/add, missions/manage, profile
+│   ├── (public)/          # Landing, explore, mission details, request-help, login/register, static pages, resources
+│   ├── (protected)/       # Dashboard, dashboard/requests, missions/add, missions/manage, profile
 │   └── api/auth/[...all]/ # Better Auth route handler
 ├── components/
 │   ├── sections/          # Homepage sections (Hero, HowItWorks, FeaturedMissions, etc.)
 │   ├── missions/          # Mission card, map view, join modal, updates feed, related missions
 │   ├── profile/           # Joined missions list, user card
 │   ├── layout/            # Navbar, footer
-│   └── ui/                # Button, card, input, modal, badge, skeleton
+│   ├── providers/         # Language (English/Bangla) and socket providers
+│   └── ui/                # Button, card, input, modal, badge, skeleton, toasts
 ├── lib/                   # API client, auth client, formatting helpers
 └── types/                 # Shared TypeScript types
 scripts/
-└── seed-auth.ts           # Seeds demo user/admin/org accounts via Better Auth
+└── seed-auth.ts           # Seeds demo accounts via Better Auth (local development only)
 ```
 
 ---
@@ -107,15 +108,16 @@ BETTER_AUTH_SECRET=your_better_auth_secret
 
 NEXT_PUBLIC_DEMO_USER_EMAIL=demo.user@rescuelink.org
 NEXT_PUBLIC_DEMO_USER_PASSWORD=your_demo_user_password
-ADMIN_PASSWORD=your_demo_admin_password
-SEED_PASSWORD=
+ADMIN_PASSWORD=your_local_admin_password
+SEED_PASSWORD=your_seed_password
 ```
+Any variable starting with `NEXT_PUBLIC_` is visible in the browser. Never put an API key or an admin password in one.
 
-### 3. Seed demo accounts
+### 3. Seed local accounts
 ```bash
 npm run seed:auth
 ```
-Creates the demo user, demo admin (promoted to `role: admin`), and three org-poster accounts.
+For local development only. It creates a demo user, a demo admin (promoted to `role: admin`), three organisation accounts and 100 volunteer accounts. Do not run it against a production database.
 
 ### 4. Run
 ```bash
@@ -123,8 +125,9 @@ npm run dev
 ```
 Visit **http://localhost:3000**.
 
----
+### 5. Check
+```bash
+npm run lint
+npx tsc --noEmit
+```
 
-## 📄 License
-
-Built for educational/demo purposes as part of a full-stack TypeScript Project.
