@@ -16,6 +16,24 @@ export default function PrivacyPolicyPage() {
                     </p>
                 </section>
                 <section>
+                    <h2 className="font-semibold text-neutral-900 mb-2">Help requests</h2>
+                    <p>
+                        Anyone can send a help request without an account. We store your message, your
+                        mobile number, and your location if you choose to add it. Your number is never
+                        shown publicly and is not copied into a public mission. It is deleted 30 days after
+                        the request is closed (resolved, rejected or marked as a duplicate). The message
+                        itself is kept so that the request history stays complete.
+                    </p>
+                    <p className="mt-2">
+                        To suggest how urgent a request is, the text of your message is sent to Groq, a
+                        third-party AI service. Phone numbers are replaced with a placeholder first, but
+                        names or addresses you type into the message are not removed, so leave out anything
+                        you do not want shared. The AI only makes suggestions. An administrator reads every
+                        request and decides what happens. RescueLink is a student project and not an
+                        emergency service; if a life is in danger, call 999.
+                    </p>
+                </section>
+                <section>
                     <h2 className="font-semibold text-neutral-900 mb-2">How we use it</h2>
                     <p>
                         Your account data is used to authenticate you, show you the missions you&apos;ve
