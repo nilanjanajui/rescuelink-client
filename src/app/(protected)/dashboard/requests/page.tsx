@@ -46,6 +46,7 @@ interface Analysis {
 }
 
 const DISASTERS = ["flood", "earthquake", "fire", "cyclone", "other"] as const;
+const RANK: Record<Urgency, number> = { low: 0, moderate: 1, critical: 2 };
 
 function RequestCard({
     request,
@@ -149,7 +150,10 @@ function RequestCard({
                         )}
                         {a.state === "failed" && <p className="mt-1">AI unavailable. Rules only.</p>}
                         <ul className="mt-1 space-y-0.5">
-                            <li>Urgency: {a.urgency ?? "none"}{a.minimumUrgency ? ` (keywords set at least ${a.minimumUrgency})` : ""}</li>
+                            <li>
+                                Urgency: {a.urgency ?? "none"}
+                                {a.minimumUrgency && a.urgency && RANK[a.minimumUrgency] > RANK[a.urgency] ? ` (keywords suggest ${a.minimumUrgency}, check the message)` : ""}
+                            </li>
                             {a.language && <li>Language: {a.language}</li>}
                             {a.needs && a.needs.length > 0 && <li>Needs: {a.needs.join(", ")}</li>}
                             <li>
