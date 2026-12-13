@@ -49,6 +49,8 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
             setConnected(false);
         });
 
+        // The effect creates the socket, so it has to be stored in state for the components below.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSocket(socketInstance);
 
         return () => {

@@ -20,19 +20,21 @@ export default function AdminVerificationQueue() {
     const [error, setError] = useState<string | null>(null);
     const [actionId, setActionId] = useState<string | null>(null);
 
-    const fetchUsers = async () => {
-        try {
-            const data = await apiFetch<{ users: AdminUser[] }>("/admin/users");
-            setUsers(data.users);
-        } catch (err) {
-            setError(err instanceof ApiError ? err.message : "Failed to load moderation queue.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchUsers();
+        let cancelled = false;
+        apiFetch<{ users: AdminUser[] }>("/admin/users")
+            .then((data) => {
+                if (!cancelled) setUsers(data.users);
+            })
+            .catch((err) => {
+                if (!cancelled) setError(err instanceof ApiError ? err.message : "Failed to load moderation queue.");
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const toggleVerify = async (userId: string, currentStatus: boolean) => {
@@ -97,8 +99,8 @@ export default function AdminVerificationQueue() {
                             {actionId === user._id
                                 ? "Updating..."
                                 : user.isVerified
-                                ? "Revoke Verification"
-                                : "✓ Approve & Verify"}
+                                    ? "Revoke Verification"
+                                    : "✓ Approve & Verify"}
                         </Button>
                     </div>
                 ))}

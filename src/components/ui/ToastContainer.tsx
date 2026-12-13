@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useRef, useState } from "react";
 
 export interface Toast {
     id: string;
@@ -19,9 +19,10 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
+    const nextId = useRef(0);
 
     const addToast = (toast: Omit<Toast, "id">) => {
-        const id = Math.random().toString(36).substring(2, 9);
+        const id = String(nextId.current++);
         const newToast = { ...toast, id };
         setToasts((prev) => [newToast, ...prev].slice(0, 5));
 
