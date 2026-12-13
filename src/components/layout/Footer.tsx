@@ -23,6 +23,7 @@ export default function Footer() {
                         <li><Link href="/resources/disaster-manuals">Disaster Manuals</Link></li>
                         <li><Link href="/resources/impact-reports">Impact Reports</Link></li>
                         <li><Link href="/resources/success-stories">Success Stories</Link></li>
+                        <li><Link href="/evaluation">Triage Evaluation</Link></li>
                     </ul>
                 </div>
                 <div>
