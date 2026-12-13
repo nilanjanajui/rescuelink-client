@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/nilanjanajui/rescuelink-client/actions/workflows/ci.yml/badge.svg)
 
+**Live:** https://rescuelink-client.vercel.app · **Evaluation:** https://rescuelink-client.vercel.app/evaluation
+
 The frontend for **RescueLink**, a disaster relief coordination platform that connects volunteers with active relief missions and lets the public send help requests. Built with Next.js 16 (App Router) and TypeScript.
 
 This is the client half of the project. See the companion [rescuelink-server](https://github.com/nilanjanajui/rescuelink-server) repo for the API backend. The AI-assisted triage of help requests and its evaluation are documented in the [server README](https://github.com/nilanjanajui/rescuelink-server#evaluation-of-the-request-triage-assistant).
