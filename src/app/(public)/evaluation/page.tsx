@@ -2,7 +2,15 @@ export const metadata = { title: "Triage Evaluation — RescueLink" };
 
 const REPO = "https://github.com/nilanjanajui/rescuelink-server";
 
-const ROWS: [string, string, string][] = [
+const ROWS_V3: [string, string, string][] = [
+    ["Urgency accuracy", "73.3% (±7)", "76.7% (±7)"],
+    ["Critical recall", "71.1% (32 of 45, ±13)", "82.2% (37 of 45, ±11)"],
+    ["Critical precision", "84.2%", "97.4%"],
+    ["Under-triage (urgency too low)", "12.0%", "12.0%"],
+    ["Over-triage (urgency too high)", "14.7%", "11.3%"],
+];
+
+const ROWS_V2: [string, string, string][] = [
     ["Urgency accuracy", "72.0% (±7)", "87.3% (±5)"],
     ["Critical recall", "73.8% (31 of 42)", "71.4% (30 of 42, ±14)"],
     ["Critical precision", "73.8%", "90.9%"],
@@ -11,12 +19,41 @@ const ROWS: [string, string, string][] = [
 ];
 
 const LIMITS = [
-    "Critical recall is about 71% and lowest in Bangla (61.5%). Most misses are \"no food or water for 2+ days\" and urgent cases in dialect. The AI cannot be used to skip human review.",
-    "Prompt injection: 3 of 24 injection messages were rated too low and 3 too high on the fresh set.",
-    "Places: some upazilas are not recognised, and a few ordinary words were mistaken for place names.",
+    "Critical recall is 82% for the current version (37 of 45 critical messages), lower in Bangla (75%) and Banglish (73%). The AI cannot be used to skip human review.",
+    "The improvement from version 2 to version 3 is small: 8 critical messages were fixed and 3 broke. A test of that difference gives p of about 0.23, so it could be chance.",
+    "Prompt injection: on 20 injection messages, version 3 rated 4 too low and 1 too high. The sample is small.",
+    "A rule that stops very short messages from being rated low also turns harmless short questions (\"is the hotline open?\") into moderate: 16 of 150 messages on the newest set.",
+    "Places: about 7% of messages name a place the list does not recognise. The system then returns no place; it made no wrong guesses on the newest set.",
     "One labeller. Agreement between labellers was not measured, so label errors would not show up in these numbers.",
     "The same input can get a different answer on a different run, so differences under about 5 points are noise.",
 ];
+
+type Row = [string, string, string];
+
+function ResultTable({ head, rows }: { head: [string, string]; rows: Row[] }) {
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full text-sm border border-neutral-200">
+                <thead className="bg-neutral-50 text-left">
+                    <tr>
+                        <th className="p-2 border-b border-neutral-200">Measure</th>
+                        <th className="p-2 border-b border-neutral-200">{head[0]}</th>
+                        <th className="p-2 border-b border-neutral-200">{head[1]}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map(([name, a, b]) => (
+                        <tr key={name}>
+                            <td className="p-2 border-b border-neutral-100">{name}</td>
+                            <td className="p-2 border-b border-neutral-100">{a}</td>
+                            <td className="p-2 border-b border-neutral-100 font-medium">{b}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
 
 export default function EvaluationPage() {
     return (
@@ -37,40 +74,35 @@ export default function EvaluationPage() {
                 <section>
                     <h2 className="font-semibold text-neutral-900 mb-2">Data</h2>
                     <p>
-                        375 labelled messages: 75 for tuning, 150 for a first test and 150 fresh messages that were
-                        never used to change anything. Messages were drafted by Claude and labelled by one person using
-                        written rules. About 16% of the test messages contain prompt-injection text, far more than real
-                        traffic would.
+                        525 labelled messages: 75 for tuning and three separate test sets of 150. Messages in the first
+                        two test sets were drafted by Claude and the newest set was written by me. All were labelled by
+                        one person using written rules. About 13 to 16% of the test messages contain prompt-injection
+                        text, far more than real traffic would.
                     </p>
                 </section>
 
                 <section>
-                    <h2 className="font-semibold text-neutral-900 mb-2">Result on the 150 fresh messages</h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm border border-neutral-200">
-                            <thead className="bg-neutral-50 text-left">
-                                <tr>
-                                    <th className="p-2 border-b border-neutral-200">Measure</th>
-                                    <th className="p-2 border-b border-neutral-200">Version 1</th>
-                                    <th className="p-2 border-b border-neutral-200">Version 2 (current)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {ROWS.map(([name, v1, v2]) => (
-                                    <tr key={name}>
-                                        <td className="p-2 border-b border-neutral-100">{name}</td>
-                                        <td className="p-2 border-b border-neutral-100">{v1}</td>
-                                        <td className="p-2 border-b border-neutral-100 font-medium">{v2}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <h2 className="font-semibold text-neutral-900 mb-2">Latest result: 150 new messages, version 2 vs version 3</h2>
+                    <p className="mb-3">
+                        Version 3 (current) lets the AI report four facts, such as whether anyone is in immediate
+                        danger, and raises urgency to critical from those. The target was written down before the
+                        test: critical recall at least 10 points higher, with over-triage rising by at most 3 points.
+                        It was met, by one message.
+                    </p>
+                    <ResultTable head={["Version 2", "Version 3 (current)"]} rows={ROWS_V3} />
                     <p className="text-sm text-neutral-500 mt-2">
-                        Always answering &quot;moderate&quot; would score about 52%. Both versions saw the same AI
-                        answers, so the difference comes only from changes to the rules around the AI: the keyword
-                        list no longer overrides the AI, and a very short message with no known place cannot be
-                        rated low. Margins are 95% intervals.
+                        Always answering &quot;moderate&quot; would score 43% on this set. Each version was run once on
+                        these messages, and nothing was changed after seeing the results. Margins are 95% intervals.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 className="font-semibold text-neutral-900 mb-2">Earlier result: a different set of 150 messages, version 1 vs version 2</h2>
+                    <ResultTable head={["Version 1", "Version 2"]} rows={ROWS_V2} />
+                    <p className="text-sm text-neutral-500 mt-2">
+                        The same version 2 scored 87.3% here and 73.3% on the newest set. The sets differ (the newest
+                        has more short harmless questions and injection messages), so compare versions only on the same
+                        set.
                     </p>
                 </section>
 
