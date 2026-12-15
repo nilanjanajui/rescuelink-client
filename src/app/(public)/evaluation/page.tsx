@@ -24,7 +24,7 @@ const LIMITS = [
     "Prompt injection: on 20 injection messages, version 3 rated 4 too low and 1 too high. The sample is small.",
     "A rule that stops very short messages from being rated low also turns harmless short questions (\"is the hotline open?\") into moderate: 16 of 150 messages on the newest set.",
     "Places: about 7% of messages name a place the list does not recognise. The system then returns no place; it made no wrong guesses on the newest set.",
-    "One labeller. Agreement between labellers was not measured, so label errors would not show up in these numbers.",
+    "Labels were made by one person. A second person labelled 60 of the newest messages and agreed with them (kappa 0.87), which shows the rules are clear but not that the labels are medically right.",
     "The same input can get a different answer on a different run, so differences under about 5 points are noise.",
 ];
 
