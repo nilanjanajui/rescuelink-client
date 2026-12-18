@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
                         Anyone can send a help request without an account. We store your message, your
                         mobile number, and your location if you choose to add it. Your number is never
                         shown publicly and is not copied into a public mission. It is deleted 30 days after
-                        the request is closed (resolved, rejected or marked as a duplicate). The message
+                        the request is closed (resolved, rejected or marked as a duplicate) or 90 days after it was sent if the request is never closed. The message
                         itself is kept so that the request history stays complete.
                     </p>
                     <p className="mt-2">
